@@ -1,0 +1,52 @@
+{
+  "name": "memotop",
+  "productName": "Memotop",
+  "version": "1.0.0",
+  "description": "To-do en surimpression avec pomodoro, style fantasy minimaliste",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "dist": "electron-builder --mac",
+    "icons": "node build/make-icons.js"
+  },
+  "build": {
+    "appId": "eu.memotop.app",
+    "productName": "Memotop",
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**",
+      "renderer/**",
+      "build/icon.png",
+      "node_modules/@fontsource/**"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "extendInfo": {
+        "LSUIElement": true
+      },
+      "identity": "-",
+      "hardenedRuntime": false
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "@fontsource/cinzel": "^5.3.0",
+    "@fontsource/cormorant-garamond": "^5.3.0"
+  },
+  "author": "Memotop"
+}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'" />
+  <title>Memotop</title>
+  <link rel="stylesheet" href="../node_modules/@fontsource/cinzel/500.css" />
+  <link rel="stylesheet" href="../node_modules/@fontsource/cinzel/600.css" />
+  <link rel="stylesheet" href="../node_modules/@fontsource/cormorant-garamond/500.css" />
+  <link rel="stylesheet" href="../node_modules/@fontsource/cormorant-garamond/500-italic.css" />
+  <link rel="stylesheet" href="../node_modules/@fontsource/cormorant-garamond/600.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="tome">
+    <header class="titlebar">
+      <span class="sigil">✦</span>
+      <h1>Memotop</h1>
+      <span class="count" id="count"></span>
+      <button class="icon-btn no-drag" id="hideBtn" title="Cacher (Échap)">✕</button>
+    </header>
+
+    <section class="pomo" id="pomo" data-phase="idle">
+      <div class="pomo-ring"><div class="pomo-fill" id="pomoFill"></div></div>
+      <div class="pomo-body">
+        <div class="pomo-time" id="pomoTime">25:00</div>
+        <div class="pomo-meta">
+          <span class="pomo-phase" id="pomoPhase">En veille</span>
+          <span class="pomo-focus" id="pomoFocus">Choisis une tâche ✦</span>
+        </div>
+        <div class="pomo-ctrl">
+          <button class="icon-btn" id="pomoToggle" title="Lancer / pause">▶</button>
+          <button class="icon-btn" id="pomoReset" title="Réinitialiser">↺</button>
+        </div>
+      </div>
+    </section>
+
+    <form class="scribe" id="form" autocomplete="off">
+      <span class="quill">✧</span>
+      <input id="input" type="text" placeholder="Consigner une tâche…  (@15h pour un rappel)" spellcheck="false" />
+    </form>
+
+    <ul class="list" id="list"></ul>
+
+    <details class="done-box" id="doneBox">
+      <summary><span id="doneLabel">Accomplies</span><button class="link-btn" id="clearDone" type="button">effacer</button></summary>
+      <ul class="list done" id="doneList"></ul>
+    </details>
+
+    <p class="empty" id="empty">Le grimoire est vierge.<br /><em>Écris ta première tâche ci-dessus.</em></p>
+  </main>
+
+  <script src="../src/core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
