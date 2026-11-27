@@ -156,7 +156,7 @@
     els.pomo.dataset.phase = p.phase;
     els.time.textContent = fmtTimer(left);
     els.phase.textContent = PHASE_LABEL[p.phase] + (paused ? ' · en pause' : '');
-    els.fill.style.width = p.phase === 'idle' ? '0%' : `${((total - left) / total) * 100}%`;
+    els.fill.style.transform = `scaleX(${p.phase === 'idle' ? 0 : (total - left) / total})`;
     els.toggle.textContent = p.endsAt != null ? '❚❚' : '▶';
     const f = state.focusId && find(state.focusId);
     els.focus.textContent = f ? f.title : (p.phase === 'break' ? 'Respire, lève-toi.' : 'Choisis une tâche ✦');

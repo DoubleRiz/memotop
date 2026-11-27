@@ -101,10 +101,12 @@ h1 {
 .pomo-ring { height: 2px; background: rgba(214, 186, 128, 0.08); }
 .pomo-fill {
   height: 100%;
-  width: 0%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
   background: linear-gradient(90deg, var(--gold-soft), var(--gold));
   box-shadow: 0 0 8px rgba(214, 186, 128, 0.5);
-  transition: width 1s linear;
+  transition: transform 1s linear;
 }
 .pomo[data-phase='break'] .pomo-fill { background: var(--moss); box-shadow: 0 0 8px rgba(143, 174, 139, .5); }
 
