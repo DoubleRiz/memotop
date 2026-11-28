@@ -886,9 +886,19 @@ const Core = (() => {
 
   function isShown() { return document.visibilityState === 'visible' && document.hasFocus(); }
   function hideWindow() { if (desktop) desktop.window.hide().catch(() => {}); }
+  // Visible sur tous les bureaux, y compris par-dessus une app en plein écran.
+  // Redemandé à chaque affichage : macOS peut l'oublier après un changement de bureau.
+  let fsError = null, overlayOn = false;
+  async function pinAllSpaces() {
+    if (!desktop) return;
+    overlayOn = true;
+    try { await desktop.window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true }); fsError = null; }
+    catch (e) { fsError = String((e && e.message) || e).split(':')[0]; console.warn('Plein écran refusé', e); }
+  }
   async function toggleWindow() {
     if (!desktop) return;
     if (isShown()) return hideWindow();
+    if (overlayOn) await pinAllSpaces();
     await desktop.window.show().catch(() => {});
     els.input.focus();
     render();
@@ -909,7 +919,7 @@ const Core = (() => {
   async function applyPermissions(states) {
     if (states.overlay === 'granted') {
       document.documentElement.classList.add('overlay');
-      desktop.window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true }).catch(() => {});
+      await pinAllSpaces();
     }
     if (states.shortcuts === 'granted' && !shortcutOn) {
       for (const acc of SHORTCUTS) {
@@ -936,6 +946,7 @@ const Core = (() => {
     els.wakeBtn.hidden = !(pending || denied);
     els.wakeBtn.textContent = pending ? 'activer le mode flottant' : 'autorisations';
     els.wakeBtn.dataset.mode = pending ? 'request' : 'manage';
+    if (fsError) els.footLabel.textContent += ' · plein écran : ' + fsError;
   }
 
   els.wakeBtn.onclick = async () => {
