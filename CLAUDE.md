@@ -21,6 +21,7 @@ npm run dist     # .dmg universel non signé (ad hoc) dans dist/
   - les notifications.
 - `preload.js` expose `window.memo` : `load`, `save`, `notify`, `hide`, `onShown`. Le renderer n'a jamais accès à Node (`contextIsolation`).
 - `src/core.js` contient la logique **pure**, partagée entre Node (tests) et le navigateur (`window.Core`) : `parseInput` (rappels `@15h`, `@15h30`, `@9:05` ; une heure passée renvoie au lendemain) et la machine d'état du pomodoro (`startPomo`, `pausePomo`, `resetPomo`, `tick`, `remaining`). Toute nouvelle logique testable va ici, avec un test dans `test/core.test.js`.
+- `artifact/memotop.html` est la version artifact Claude (https://claude.ai/artifact/FAjM76BCwjdi51yVewoHai), en un seul fichier : habillage « Nuages », durées du pomodoro réglables, données dans la base privée de l'artifact, et app de bureau via la capacité `desktop` (fenêtre flottante, raccourci global, notifications, barre de menus). Sa logique pomodoro est une copie de `src/core.js` étendue aux durées : garde les deux cohérentes.
 - `renderer/` contient l'interface (`index.html`, `styles.css`, `app.js`). `app.js` a une version simulée de `window.memo` basée sur localStorage, pour un aperçu hors Electron.
 
 ## Conventions
