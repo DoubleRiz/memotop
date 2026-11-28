@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { parseInput, POMO, startPomo, pausePomo, resetPomo, tick, remaining } = require('../src/core');
+const { parseInput, POMO, startPomo, pausePomo, resetPomo, tick, remaining, clampMinutes, durations } = require('../src/core');
 
 const at = (h, m = 0, d = 27) => new Date(2026, 10, d, h, m, 0, 0);
 
@@ -45,4 +45,25 @@ test('pomodoro: fin du travail → pause, fin de pause → idle', () => {
   assert.strictEqual(r.finished, 'break');
   assert.strictEqual(r.state.phase, 'idle');
   assert.strictEqual(tick(r.state, t0 + 1e9).finished, null);
+});
+
+test('pomodoro: durées personnalisées', () => {
+  const t0 = at(10).getTime();
+  const d = durations({ work: 50, break: 10 });
+  assert.deepStrictEqual(d, { work: 50 * 60e3, break: 10 * 60e3 });
+  assert.strictEqual(remaining(resetPomo(), t0, d), d.work);
+  let s = startPomo(resetPomo(), t0, d);
+  assert.strictEqual(s.total, d.work);
+  assert.strictEqual(tick(s, t0 + 25 * 60e3 + 1, d).finished, null);
+  const r = tick(s, t0 + d.work, d);
+  assert.strictEqual(r.finished, 'work');
+  assert.strictEqual(r.state.endsAt, t0 + d.work + d.break);
+  assert.strictEqual(r.state.total, d.break);
+});
+
+test('durations: valeurs invalides → valeurs par défaut', () => {
+  assert.deepStrictEqual(durations(), { work: POMO.work, break: POMO.break });
+  assert.deepStrictEqual(durations({ work: 0, break: 'x' }), { work: POMO.work, break: POMO.break });
+  assert.strictEqual(clampMinutes(181, 25), 25);
+  assert.strictEqual(clampMinutes('12.4', 25), 12);
 });

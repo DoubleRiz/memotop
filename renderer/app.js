@@ -1,6 +1,6 @@
 /* global Core */
 (() => {
-  const { parseInput, startPomo, pausePomo, resetPomo, remaining, tick, POMO } = Core;
+  const { parseInput, startPomo, pausePomo, resetPomo, remaining, tick, clampMinutes, durations } = Core;
 
   // Hors Electron (aperçu navigateur), on simule l'API avec localStorage.
   const memo = window.memo || {
@@ -17,12 +17,15 @@
     input: $('input'), form: $('form'), count: $('count'), empty: $('empty'),
     pomo: $('pomo'), time: $('pomoTime'), phase: $('pomoPhase'), focus: $('pomoFocus'),
     fill: $('pomoFill'), toggle: $('pomoToggle'), reset: $('pomoReset'),
+    conf: $('pomoConf'), confBtn: $('pomoSettings'), durWork: $('durWork'), durBreak: $('durBreak'),
   };
 
-  let state = { tasks: [], focusId: null, pomo: resetPomo() };
+  const DEFAULT_MIN = { work: 25, break: 5 };
+  let state = { tasks: [], focusId: null, pomo: resetPomo(), durations: { ...DEFAULT_MIN } };
 
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-  const persist = () => memo.save({ tasks: state.tasks, focusId: state.focusId, pomo: state.pomo });
+  const dur = () => durations(state.durations);
+  const persist = () => memo.save({ tasks: state.tasks, focusId: state.focusId, pomo: state.pomo, durations: state.durations });
   const fmtClock = (ts) => new Date(ts).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
   const fmtTimer = (ms) => {
     const s = Math.ceil(ms / 1000);
@@ -63,22 +66,25 @@
     persist(); render();
   }
 
+  function btn(cls, text, label, onclick) {
+    const b = document.createElement('button');
+    b.className = cls; b.textContent = text; b.title = label; b.setAttribute('aria-label', label);
+    b.onclick = onclick;
+    return b;
+  }
+
   function taskEl(t) {
     const li = document.createElement('li');
     li.className = 'task' + (t.id === state.focusId ? ' focus' : '');
-    li.dataset.id = t.id;
 
-    const check = document.createElement('button');
-    check.className = 'check';
-    check.textContent = t.done ? '◆' : '◇';
-    check.title = t.done ? 'Rouvrir' : 'Accomplir';
-    check.onclick = () => toggleDone(t.id);
+    const check = btn('check', '', t.done ? 'Rouvrir' : 'Accomplir', () => toggleDone(t.id));
+    check.dataset.done = String(!!t.done);
 
     const title = document.createElement('span');
     title.className = 'title';
     title.textContent = t.title;
-    title.title = t.done ? '' : 'Clic : mettre en focus · Double-clic : modifier';
     if (!t.done) {
+      title.title = 'Clic : mettre en focus · Double-clic : modifier';
       title.onclick = (e) => { if (title.isContentEditable) return; if (e.detail === 1) setTimeout(() => { if (!title.isContentEditable) setFocus(t.id); }, 220); };
       title.ondblclick = () => startEdit(title, t);
     }
@@ -102,16 +108,8 @@
 
     const actions = document.createElement('span');
     actions.className = 'actions';
-    if (!t.done) {
-      const f = document.createElement('button');
-      f.className = 'icon-btn'; f.textContent = '✦'; f.title = 'Focus pomodoro';
-      f.onclick = () => setFocus(t.id);
-      actions.append(f);
-    }
-    const del = document.createElement('button');
-    del.className = 'icon-btn del'; del.textContent = '✕'; del.title = 'Supprimer';
-    del.onclick = () => remove(t.id);
-    actions.append(del);
+    if (!t.done) actions.append(btn('icon-btn', '◎', 'Focus pomodoro', () => setFocus(t.id)));
+    actions.append(btn('icon-btn del', '✕', 'Supprimer', () => remove(t.id)));
 
     li.append(check, title, badges, actions);
     return li;
@@ -146,20 +144,20 @@
   }
 
   // ---------- Pomodoro ----------
-  const PHASE_LABEL = { idle: 'En veille', work: 'Concentration', break: 'Repos' };
+  const PHASE_LABEL = { idle: 'Au calme', work: 'Concentration', break: 'Éclaircie' };
 
   function renderPomo() {
-    const p = state.pomo, now = Date.now();
-    const left = remaining(p, now);
-    const total = p.phase === 'break' ? POMO.break : POMO.work;
+    const p = state.pomo, now = Date.now(), D = dur();
+    const left = remaining(p, now, D);
+    const total = p.total || (p.phase === 'break' ? D.break : D.work);
     const paused = p.pausedLeft != null;
     els.pomo.dataset.phase = p.phase;
     els.time.textContent = fmtTimer(left);
     els.phase.textContent = PHASE_LABEL[p.phase] + (paused ? ' · en pause' : '');
-    els.fill.style.transform = `scaleX(${p.phase === 'idle' ? 0 : (total - left) / total})`;
+    els.fill.style.transform = `scaleX(${p.phase === 'idle' ? 0 : Math.min(1, (total - left) / total)})`;
     els.toggle.textContent = p.endsAt != null ? '❚❚' : '▶';
     const f = state.focusId && find(state.focusId);
-    els.focus.textContent = f ? f.title : (p.phase === 'break' ? 'Respire, lève-toi.' : 'Choisis une tâche ✦');
+    els.focus.textContent = f ? f.title : (p.phase === 'break' ? 'Lève les yeux, respire.' : 'Choisis une tâche');
     document.title = p.endsAt != null ? `${fmtTimer(left)} · Memotop` : 'Memotop';
   }
 
@@ -185,19 +183,49 @@
     if (kind === 'work') {
       const f = state.focusId && find(state.focusId);
       if (f) f.pomos = (f.pomos || 0) + 1;
-      memo.notify('✦ Pomodoro accompli', f ? `« ${f.title} » — 5 min de repos.` : '5 minutes de repos.');
+      const b = state.durations.break;
+      memo.notify('Pomodoro accompli', f ? `« ${f.title} » : ${b} min de repos.` : `${b} min de repos.`);
     } else {
-      memo.notify('✦ Fin du repos', 'Prêt pour un nouveau pomodoro ?');
+      memo.notify('Fin du repos', 'Prêt pour un nouveau pomodoro ?');
     }
     persist(); render();
   }
 
   els.toggle.onclick = () => {
     const now = Date.now();
-    state.pomo = state.pomo.endsAt != null ? pausePomo(state.pomo, now) : startPomo(state.pomo, now);
+    state.pomo = state.pomo.endsAt != null ? pausePomo(state.pomo, now) : startPomo(state.pomo, now, dur());
     persist(); renderPomo();
   };
   els.reset.onclick = () => { state.pomo = resetPomo(); persist(); renderPomo(); };
+
+  // ---------- Réglage des durées ----------
+  function syncConf() {
+    if (document.activeElement !== els.durWork) els.durWork.value = state.durations.work;
+    if (document.activeElement !== els.durBreak) els.durBreak.value = state.durations.break;
+  }
+  // Une phase en cours garde sa durée ; la nouvelle s'applique à la suivante.
+  function setDuration(kind, value) {
+    state.durations = { ...state.durations, [kind]: clampMinutes(value, state.durations[kind]) };
+    persist(); syncConf(); renderPomo();
+  }
+  els.confBtn.onclick = () => {
+    els.conf.hidden = !els.conf.hidden;
+    els.confBtn.setAttribute('aria-expanded', String(!els.conf.hidden));
+    syncConf();
+  };
+  els.conf.querySelectorAll('[data-step]').forEach((b) => {
+    b.onclick = (e) => {
+      e.preventDefault();
+      const [kind, delta] = b.dataset.step.split(':');
+      setDuration(kind, Math.max(1, state.durations[kind] + Number(delta)));
+    };
+  });
+  els.durWork.onchange = () => setDuration('work', els.durWork.value);
+  els.durBreak.onchange = () => setDuration('break', els.durBreak.value);
+  [els.durWork, els.durBreak].forEach((i) => i.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') i.blur();
+    if (e.key === 'Escape') e.stopPropagation();
+  }));
 
   // ---------- Rappels ----------
   function checkReminders() {
@@ -206,7 +234,7 @@
     for (const t of state.tasks) {
       if (t.remindAt && !t.done && !t.notified && t.remindAt <= now) {
         t.notified = true; changed = true;
-        memo.notify('⏰ Rappel', t.title);
+        memo.notify('Rappel', t.title);
         chime();
       }
     }
@@ -215,7 +243,7 @@
 
   // ---------- Boucle & événements ----------
   setInterval(() => {
-    const r = tick(state.pomo, Date.now());
+    const r = tick(state.pomo, Date.now(), dur());
     if (r.finished) { state.pomo = r.state; onFinished(r.finished); }
     else renderPomo();
   }, 1000);
@@ -238,10 +266,14 @@
       tasks: Array.isArray(d.tasks) ? d.tasks : [],
       focusId: d.focusId || null,
       pomo: d.pomo && d.pomo.phase ? d.pomo : resetPomo(),
+      durations: {
+        work: clampMinutes(d.durations && d.durations.work, DEFAULT_MIN.work),
+        break: clampMinutes(d.durations && d.durations.break, DEFAULT_MIN.break),
+      },
     };
     // Un pomodoro terminé pendant que l'app était fermée : on avance sans fêter.
-    let r = tick(state.pomo, Date.now());
-    while (r.finished) { state.pomo = r.state; r = tick(state.pomo, Date.now()); }
+    let r = tick(state.pomo, Date.now(), dur());
+    while (r.finished) { state.pomo = r.state; r = tick(state.pomo, Date.now(), dur()); }
     render();
     checkReminders();
     els.input.focus();

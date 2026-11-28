@@ -2,22 +2,37 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; img-src 'self' data:" />
   <title>Memotop</title>
-  <link rel="stylesheet" href="../node_modules/@fontsource/cinzel/500.css" />
-  <link rel="stylesheet" href="../node_modules/@fontsource/cinzel/600.css" />
-  <link rel="stylesheet" href="../node_modules/@fontsource/cormorant-garamond/500.css" />
-  <link rel="stylesheet" href="../node_modules/@fontsource/cormorant-garamond/500-italic.css" />
-  <link rel="stylesheet" href="../node_modules/@fontsource/cormorant-garamond/600.css" />
+  <link rel="stylesheet" href="../node_modules/@fontsource/fredoka/latin-400.css" />
+  <link rel="stylesheet" href="../node_modules/@fontsource/fredoka/latin-500.css" />
+  <link rel="stylesheet" href="../node_modules/@fontsource/fredoka/latin-600.css" />
+  <link rel="stylesheet" href="../node_modules/@fontsource/m-plus-rounded-1c/latin-400.css" />
+  <link rel="stylesheet" href="../node_modules/@fontsource/m-plus-rounded-1c/latin-500.css" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <main class="tome">
+    <div class="deco deco-kumo">
+      <svg viewBox="0 0 400 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <pattern id="dots" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="5.5" cy="5.5" r="1.1" fill="#fff" opacity=".75"/></pattern>
+          <symbol id="kSolid" viewBox="0 0 140 80" overflow="visible"><path d="M12 72 C4 72 3 62 11 59 C7 48 20 41 30 47 C33 33 52 28 62 40 C68 25 92 24 98 41 C106 33 122 37 121 51 C132 50 139 60 133 68 C131 71 128 72 124 72 Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M12 72 C4 72 3 62 11 59 C7 48 20 41 30 47 C33 33 52 28 62 40 C68 25 92 24 98 41 C106 33 122 37 121 51 C132 50 139 60 133 68 C131 71 128 72 124 72 Z" fill="url(#dots)"/></symbol>
+          <symbol id="kWide" viewBox="0 0 140 80" overflow="visible"><path d="M6 74 C6 69 14 66 22 67 C24 58 36 54 44 60 C46 50 58 48 64 54 C62 36 80 30 90 40 C96 28 118 30 118 46 C128 46 132 56 128 62 C138 62 141 72 133 74 Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M6 74 C6 69 14 66 22 67 C24 58 36 54 44 60 C46 50 58 48 64 54 C62 36 80 30 90 40 C96 28 118 30 118 46 C128 46 132 56 128 62 C138 62 141 72 133 74 Z" fill="url(#dots)"/></symbol>
+          <symbol id="kLine" viewBox="0 0 140 90" overflow="visible"><path d="M30 78 C14 78 8 64 18 56 C12 42 28 32 40 40 C44 22 70 18 80 34 C88 22 112 26 112 44 C126 44 134 60 124 70 C120 76 114 78 108 78 Z" fill="rgba(255,255,255,.4)" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+        </defs>
+        <g class="kumo k1"><g transform="translate(280 330) scale(0.75)"><use href="#kWide" width="140" height="80"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M80 55 q4 3.5 8 0"/><path d="M99 55 q4 3.5 8 0"/><path d="M90 62 q4 3 8 0"/></g><ellipse cx="77" cy="61" rx="4" ry="2.5" class="cheek"/><ellipse cx="110" cy="61" rx="4" ry="2.5" class="cheek"/><text x="114" y="40" class="zz">z</text><text x="122" y="30" class="zz zz2">z</text></g></g>
+        <g class="kumo k2"><g transform="translate(-30 400) scale(1.15)"><use href="#kLine" width="140" height="90"/><circle cx="58" cy="54" r="3.2" fill="#1e3a66" class="eye"/><circle cx="82" cy="54" r="3.2" fill="#1e3a66" class="eye"/><path d="M60 62 q10 13 20 0 Z" fill="#1e3a66" stroke="#1e3a66" stroke-width="2" stroke-linejoin="round"/><ellipse cx="49" cy="62" rx="5" ry="3" class="cheek"/><ellipse cx="91" cy="62" rx="5" ry="3" class="cheek"/></g></g>
+        <g class="kumo k3"><g transform="translate(170 470) scale(1.6)"><use href="#kSolid" width="140" height="80"/><circle cx="60.0" cy="56" r="2.8" fill="#fff" class="eye"/><circle cx="80.0" cy="56" r="2.8" fill="#fff" class="eye"/><path d="M64.0 62 q6.0 6.0 12.0 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="53.0" cy="61" rx="4.0" ry="2.5" class="cheek"/><ellipse cx="87.0" cy="61" rx="4.0" ry="2.5" class="cheek"/></g></g>
+        <g class="kumo k4"><g transform="translate(120 400) scale(0.45)"><use href="#kLine" width="140" height="90"/><circle cx="58" cy="53" r="4.2" fill="#1e3a66" class="eye"/><circle cx="82" cy="53" r="4.2" fill="#1e3a66" class="eye"/><circle cx="70" cy="66" r="4.5" fill="none" stroke="#1e3a66" stroke-width="3.5"/><ellipse cx="47" cy="61" rx="6" ry="3.5" class="cheek"/><ellipse cx="93" cy="61" rx="6" ry="3.5" class="cheek"/></g></g>
+      </svg>
+    </div>
+
     <header class="titlebar">
-      <span class="sigil">✦</span>
-      <h1>Memotop</h1>
+      <span class="sigil" aria-hidden="true"></span>
+      <h1>memotop</h1>
       <span class="count" id="count"></span>
-      <button class="icon-btn no-drag" id="hideBtn" title="Cacher (Échap)">✕</button>
+      <button class="icon-btn" id="hideBtn" title="Cacher (Échap)" aria-label="Cacher">✕</button>
     </header>
 
     <section class="pomo" id="pomo" data-phase="idle">
@@ -25,29 +40,34 @@
       <div class="pomo-body">
         <div class="pomo-time" id="pomoTime">25:00</div>
         <div class="pomo-meta">
-          <span class="pomo-phase" id="pomoPhase">En veille</span>
-          <span class="pomo-focus" id="pomoFocus">Choisis une tâche ✦</span>
+          <span class="label" id="pomoPhase">Au calme</span>
+          <span class="pomo-focus" id="pomoFocus">Choisis une tâche</span>
         </div>
         <div class="pomo-ctrl">
-          <button class="icon-btn" id="pomoToggle" title="Lancer / pause">▶</button>
-          <button class="icon-btn" id="pomoReset" title="Réinitialiser">↺</button>
+          <button class="icon-btn" id="pomoToggle" title="Lancer / pause" aria-label="Lancer ou mettre en pause">▶</button>
+          <button class="icon-btn" id="pomoReset" title="Réinitialiser" aria-label="Réinitialiser">↺</button>
+          <button class="icon-btn" id="pomoSettings" title="Durées" aria-label="Régler les durées" aria-expanded="false" aria-controls="pomoConf">⋯</button>
         </div>
+      </div>
+      <div class="pomo-conf" id="pomoConf" hidden>
+        <label class="conf-field"><span class="label">Travail</span><span class="stepper"><button type="button" class="icon-btn" data-step="work:-5" aria-label="Moins 5 minutes de travail">−</button><input id="durWork" type="number" min="1" max="180" inputmode="numeric" /><button type="button" class="icon-btn" data-step="work:5" aria-label="Plus 5 minutes de travail">+</button></span><span class="unit">min</span></label>
+        <label class="conf-field"><span class="label">Pause</span><span class="stepper"><button type="button" class="icon-btn" data-step="break:-1" aria-label="Moins 1 minute de pause">−</button><input id="durBreak" type="number" min="1" max="180" inputmode="numeric" /><button type="button" class="icon-btn" data-step="break:1" aria-label="Plus 1 minute de pause">+</button></span><span class="unit">min</span></label>
       </div>
     </section>
 
     <form class="scribe" id="form" autocomplete="off">
-      <span class="quill">✧</span>
-      <input id="input" type="text" placeholder="Consigner une tâche…  (@15h pour un rappel)" spellcheck="false" />
+      <span class="quill" aria-hidden="true">+</span>
+      <input id="input" type="text" placeholder="Ajouter une tâche…  (@15h = rappel)" spellcheck="false" aria-label="Nouvelle tâche" />
     </form>
 
     <ul class="list" id="list"></ul>
 
-    <details class="done-box" id="doneBox">
-      <summary><span id="doneLabel">Accomplies</span><button class="link-btn" id="clearDone" type="button">effacer</button></summary>
+    <details class="done-box" id="doneBox" hidden>
+      <summary><span class="label" id="doneLabel">Accomplies</span><button class="link-btn" id="clearDone" type="button">effacer</button></summary>
       <ul class="list done" id="doneList"></ul>
     </details>
 
-    <p class="empty" id="empty">Le grimoire est vierge.<br /><em>Écris ta première tâche ci-dessus.</em></p>
+    <p class="empty" id="empty">Pas un nuage à l’horizon.<br /><em>Écris ta première tâche ci-dessus.</em></p>
   </main>
 
   <script src="../src/core.js"></script>

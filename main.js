@@ -4,7 +4,7 @@ const fs = require('fs');
 
 const SHORTCUT = 'CommandOrControl+Shift+Space';
 const DATA_FILE = () => path.join(app.getPath('userData'), 'memotop.json');
-const EMPTY = () => ({ tasks: [], focusId: null, pomo: { phase: 'idle', endsAt: null, pausedLeft: null }, bounds: null });
+const EMPTY = () => ({ tasks: [], focusId: null, pomo: { phase: 'idle', endsAt: null, pausedLeft: null }, durations: { work: 25, break: 5 }, bounds: null });
 
 let win = null;
 let tray = null;
@@ -57,8 +57,7 @@ function createWindow() {
     },
   });
 
-  win.setAlwaysOnTop(true, 'floating');
-  win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  pinAbove();
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   win.once('ready-to-show', () => showWindow());
 
@@ -71,8 +70,17 @@ function createWindow() {
   win.on('resize', rememberBounds);
 }
 
+// Au-dessus de tout, y compris d'une app en plein écran (bouton vert).
+// Le niveau 'floating' passe sous les apps en plein écran : il faut 'screen-saver'.
+// Réappliqué à chaque affichage, car macOS peut l'oublier après un changement de bureau.
+function pinAbove() {
+  win.setAlwaysOnTop(true, 'screen-saver');
+  win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+}
+
 function showWindow() {
   if (!win) return;
+  pinAbove();
   win.show();
   win.focus();
   win.webContents.send('shown');

@@ -1,6 +1,6 @@
 # ✦ Memotop
 
-Une petite to-do toujours au premier plan, avec un pomodoro, dans un style grimoire minimaliste.
+Une petite to-do toujours au premier plan, avec un pomodoro, dans un style « nuages » : ciel bleu translucide, nuages souriants et typos rondes.
 
 ## Utilisation
 
